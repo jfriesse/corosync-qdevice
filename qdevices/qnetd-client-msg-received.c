@@ -34,6 +34,8 @@
 
 #include <sys/types.h>
 
+#include <assert.h>
+
 #include "log.h"
 #include "log-common.h"
 #include "qnetd-algorithm.h"
@@ -318,6 +320,7 @@ qnetd_client_msg_received_init(struct qnetd_instance *instance, struct qnetd_cli
 	struct send_buffer_list_entry *send_buffer;
 	enum tlv_reply_error_code reply_error_code;
 	struct qnetd_cluster *cluster;
+	SSLChannelInfo ci;
 
 	supported_msgs = NULL;
 	supported_opts = NULL;
@@ -513,6 +516,10 @@ qnetd_client_msg_received_init(struct qnetd_instance *instance, struct qnetd_cli
 	}
 
 	send_buffer_list_put(&client->send_buffer_list, send_buffer);
+
+	assert(SSL_GetChannelInfo(client->socket, &ci, sizeof(ci)) == SECSuccess);
+	log(LOG_DEBUG, "Channel protocol version: %04x, keaType: %u, keaGroup: %u",
+	    ci.protocolVersion, ci.keaType, ci.keaGroup);
 
 	return (0);
 }

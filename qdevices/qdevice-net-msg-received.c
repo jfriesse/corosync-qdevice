@@ -221,6 +221,7 @@ qdevice_net_msg_received_init_reply(struct qdevice_net_instance *instance,
 	size_t zi;
 	int res;
 	enum qdevice_heuristics_mode active_heuristics_mode;
+	SSLChannelInfo ci;
 
 	log(LOG_DEBUG, "Received init reply msg");
 
@@ -401,6 +402,10 @@ qdevice_net_msg_received_init_reply(struct qdevice_net_instance *instance,
 	if (qdevice_net_heuristics_exec_after_connect(instance) != 0) {
 		return (-1);
 	}
+
+	assert(SSL_GetChannelInfo(instance->socket, &ci, sizeof(ci)) == SECSuccess);
+	log(LOG_DEBUG, "Channel protocol version: %04x, keaType: %u, keaGroup: %u",
+	    ci.protocolVersion, ci.keaType, ci.keaGroup);
 
 	return (0);
 }
